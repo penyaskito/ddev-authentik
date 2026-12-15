@@ -73,6 +73,22 @@ wait_for_router() {
   return 1
 }
 
+# Wait until anonymous visitors are sent to the login flow. Authentik can report
+# ready before it has applied the bootstrap credentials, and until then it
+# redirects to /setup instead.
+wait_for_login_redirect() {
+  local url="$1" attempts="${2:-60}" i redirect
+  for ((i = 1; i <= attempts; i++)); do
+    redirect="$(curl -s -o /dev/null -w '%{redirect_url}' "${url}" 2>/dev/null || true)"
+    case "${redirect}" in
+      */flows/-/default/authentication/*) return 0 ;;
+    esac
+    sleep 5
+  done
+  echo "# timed out waiting for ${url} to redirect to the login flow (last redirect: ${redirect:-none})" >&3
+  return 1
+}
+
 health_checks() {
   # Liveness: the server process is up and serving.
   run wait_for_http "authentik:9000/-/health/live/"
@@ -99,9 +115,8 @@ health_checks() {
 
   # An anonymous request to the root is redirected into the default
   # authentication flow, which shows the default blueprints were applied.
-  run curl -s -o /dev/null -w '%{redirect_url}' "https://${PROJNAME}.ddev.site:9443/"
+  run wait_for_login_redirect "https://${PROJNAME}.ddev.site:9443/"
   assert_success
-  assert_output --partial "/flows/-/default/authentication/"
 }
 
 teardown() {
