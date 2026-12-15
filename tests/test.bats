@@ -132,7 +132,7 @@ teardown() {
   # Deliberately not the shipped defaults, and both real, pullable tags: this
   # test boots the stack on them. The Authentik one is the last release of the
   # minor before the default, which is the realistic thing a user pins.
-  local alt_authentik_tag="2026.5.7"
+  local alt_authentik_tag="2026.8.7"
   local alt_postgres_tag="15-alpine"
 
   echo "# ddev add-on get ${DIR} with authentik=${alt_authentik_tag} postgres=${alt_postgres_tag}" >&3

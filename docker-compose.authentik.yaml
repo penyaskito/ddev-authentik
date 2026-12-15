@@ -24,7 +24,7 @@ services:
 
   authentik-worker:
     container_name: ddev-${DDEV_SITENAME}-authentik-worker
-    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.3}
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.11.0}
     command: worker
     # The worker needs root to reach the Docker socket, as in the upstream
     # compose file.
@@ -39,6 +39,9 @@ services:
       AUTHENTIK_ERROR_REPORTING__ENABLED: "${AUTHENTIK_ERROR_REPORTING__ENABLED:-true}"
       AUTHENTIK_BOOTSTRAP_PASSWORD: "${AUTHENTIK_BOOTSTRAP_PASSWORD:-akadmin}"
       AUTHENTIK_BOOTSTRAP_TOKEN: "${AUTHENTIK_BOOTSTRAP_TOKEN:-akadmintoken}"
+      # Required since Authentik 2026.11, which won't start without it. Must be the
+      # public URL, so keep the port in sync with HTTPS_EXPOSE below.
+      AUTHENTIK_WEB__BASE_URL: "https://${DDEV_SITENAME}.${DDEV_TLD}:9443"
       VIRTUAL_HOST: "${DDEV_HOSTNAME}"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -59,7 +62,7 @@ services:
 
   authentik:
     container_name: ddev-${DDEV_SITENAME}-authentik
-    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.3}
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.11.0}
     command: server
     shm_size: 512mb
     environment:
@@ -73,6 +76,7 @@ services:
       AUTHENTIK_ERROR_REPORTING__ENABLED: "${AUTHENTIK_ERROR_REPORTING__ENABLED:-true}"
       AUTHENTIK_BOOTSTRAP_PASSWORD: "${AUTHENTIK_BOOTSTRAP_PASSWORD:-akadmin}"
       AUTHENTIK_BOOTSTRAP_TOKEN: "${AUTHENTIK_BOOTSTRAP_TOKEN:-akadmintoken}"
+      AUTHENTIK_WEB__BASE_URL: "https://${DDEV_SITENAME}.${DDEV_TLD}:9443"
       VIRTUAL_HOST: "${DDEV_HOSTNAME}"
       HTTP_EXPOSE: "9000:9000"
       HTTPS_EXPOSE: "9443:9000"
